@@ -11,7 +11,7 @@ public class Main {
         else if(s.startsWith("echo")){
             System.out.println(s.substring(5));
         }
-        else if(s.startsWith("type")){
+        else if(s.startsWith("type ")){
             String B=s.substring(5);
         if(s.equals("echo")){
             System.out.println("echo is a shell builtin");
