@@ -13,13 +13,13 @@ public class Main {
         }
         else if(s.startsWith("type ")){
             String B=s.substring(5);
-        if(s.equals("echo")){
+        if(B.equals("echo")){
             System.out.println("echo is a shell builtin");
         }
-        else if(s.equals("exit")){
+        else if(B.equals("exit")){
             System.out.println("exit is a shell builtin");
         }
-        else if(s.equals("type")){
+        else if(B.equals("type")){
             System.out.println("type is a shell builtin");
         }
         else{
