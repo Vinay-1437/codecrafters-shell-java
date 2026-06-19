@@ -5,9 +5,11 @@ public class Main {
         while(true){
         System.out.print("$ ");
         String s=sc.next();
+        if(s.equals("exit")){
+            System.exit(0);
+        }
         System.out.println(s+": command not found");
         }
-        
     }
 }
 
