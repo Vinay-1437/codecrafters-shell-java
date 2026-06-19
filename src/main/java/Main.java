@@ -9,7 +9,7 @@ public class Main {
         if(s.equals("exit")){
             System.exit(0);
         }
-        if(A[0].equals("echo")){
+        else if(A[0].equals("echo")){
         for(int i=1;i<A.length;i++){    
         System.out.print(A[i]);
         if(i<A.length-1){
