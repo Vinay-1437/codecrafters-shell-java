@@ -1,9 +1,12 @@
-// import java.util.Scanner;
+import java.util.Scanner;
 public class Main {
     public static void main(String[] args) throws Exception {
-        // Scanner sc=new Scanner(System.in);
+        Scanner sc=new Scanner(System.in);
         System.out.print("$ ");
-        // String s=sc.next();
-        // System.out.print(s);
+        String s=sc.next();
+        System.out.print(s+": command not found");
+        
     }
 }
+
+
