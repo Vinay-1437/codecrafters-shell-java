@@ -21,7 +21,7 @@ public class Main {
             System.out.println("type is a shell builtin");
         }
         else{
-            System.out.println(s.substring(5))+":  not found");
+            System.out.println(s.substring(5)+":  not found");
         }
         }
     }
