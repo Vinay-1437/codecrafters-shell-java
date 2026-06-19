@@ -2,7 +2,7 @@ import java.util.Scanner;
 public class Main {
     public static void main(String[] args) throws Exception {
         Scanner sc=new Scanner(System.in);
-        System.out.print("$");
+        System.out.print("$ ");
         String s=sc.nextLine();
         String[] a= s.split(" ");
         if(a[0].equals("echo")){
