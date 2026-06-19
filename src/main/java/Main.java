@@ -6,7 +6,7 @@ public class Main {
         System.out.print("$ ");
         String s=sc.nextLine();
         if(s.equals("exit")){
-            System.exit(0)
+            System.exit(0);
         }
         else if(s.startsWith("echo")){
             System.out.println(s.substring(5));
