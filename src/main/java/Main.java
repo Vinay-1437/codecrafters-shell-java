@@ -11,7 +11,7 @@ public class Main {
         // }
         if(A[0].equals("echo")){
         for(int i=1;i<A.length;i++){    
-        System.out.print(A[1]);
+        System.out.print(A[i]);
         }
         if(i<A.length-1){
             System.out.print(" ");
