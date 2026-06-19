@@ -5,20 +5,16 @@ public class Main {
         while(true){
         System.out.print("$ ");
         String s=sc.nextLine();
-        String[] A=s.split(" ");
         if(s.equals("exit")){
-            System.exit(0);
+            System.exit(0)
         }
-        else if(A[0].equals("echo")){
-        for(int i=1;i<A.length;i++){    
-        System.out.print(A[i]);
-        if(i<A.length-1){
-            System.out.print(" ");
+        else if(s.startsWith("echo")){
+            System.out.println(s.substring(5));
+        }
+        else{
+            System.out.println("command not found");
         }
         }
-    }
-    System.out.println();
-    }
     }
 }
 
