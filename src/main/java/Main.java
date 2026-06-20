@@ -8,6 +8,7 @@ public class Main {
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String N = System.getProperty("user.dir");
+        int FF = 1;
 
         while (true) {
             System.out.print("$ ");
@@ -240,7 +241,10 @@ public class Main {
 
                     Process J = I.start();
 
-                    if (!EE) {
+                    if (EE) {
+                        System.out.println("[" + FF + "] " + J.pid());
+                        FF++;
+                    } else {
                         J.waitFor();
                     }
                 } else {
