@@ -58,7 +58,6 @@ public class Main {
 
             if (R.isEmpty()) continue;
 
-            // Check if the command should run in the background
             boolean EE = false;
             if (R.get(R.size() - 1).equals("&")) {
                 EE = true;
@@ -177,7 +176,7 @@ public class Main {
                 }
                 if (ee != System.out) ee.close();
             } else if (gg.equals("jobs")) {
-                // Empty implementation
+                
             } else {
                 String C = System.getenv("PATH");
                 String[] D = C.split(File.pathSeparator);
@@ -211,7 +210,6 @@ public class Main {
                     ProcessBuilder I = new ProcessBuilder(bb.toArray(new String[0]));
                     I.directory(new File(N));
 
-                    // Setup Stderr
                     if (AA != null) {
                         File errorFile = new File(AA);
                         if (!errorFile.isAbsolute()) {
@@ -226,7 +224,6 @@ public class Main {
                         I.redirectError(ProcessBuilder.Redirect.INHERIT);
                     }
 
-                    // Setup Stdout
                     if (aa != null) {
                         File outputFile = new File(aa);
                         if (!outputFile.isAbsolute()) {
@@ -243,7 +240,6 @@ public class Main {
 
                     Process J = I.start();
 
-                    // Only wait if it's running in the foreground
                     if (!EE) {
                         J.waitFor();
                     }
