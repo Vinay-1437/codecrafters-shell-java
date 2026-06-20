@@ -62,11 +62,19 @@ public class Main {
 
             String aa = null;
             String AA = null;
+            boolean CC = false;
             ArrayList<String> bb = new ArrayList<>();
             for (int cc = 0; cc < R.size(); cc++) {
                 if (R.get(cc).equals(">") || R.get(cc).equals("1>")) {
                     if (cc + 1 < R.size()) {
                         aa = R.get(cc + 1);
+                        CC = false;
+                        cc++;
+                    }
+                } else if (R.get(cc).equals(">>") || R.get(cc).equals("1>>")) {
+                    if (cc + 1 < R.size()) {
+                        aa = R.get(cc + 1);
+                        CC = true;
                         cc++;
                     }
                 } else if (R.get(cc).equals("2>")) {
@@ -89,7 +97,7 @@ public class Main {
                 if (ff.getParentFile() != null && !ff.getParentFile().exists()) {
                     ff.getParentFile().mkdirs();
                 }
-                ee = new PrintStream(new FileOutputStream(ff));
+                ee = new PrintStream(new FileOutputStream(ff, CC));
             }
 
             if (AA != null) {
@@ -188,7 +196,7 @@ public class Main {
                 if (H && executionFile != null) {
                     ProcessBuilder I = new ProcessBuilder(bb.toArray(new String[0]));
                     I.directory(new File(N));
-                    
+
                     if (AA != null) {
                         File errorFile = new File(AA);
                         if (!errorFile.isAbsolute()) {
@@ -198,17 +206,21 @@ public class Main {
                     } else {
                         I.redirectError(ProcessBuilder.Redirect.INHERIT);
                     }
-                    
+
                     if (aa != null) {
                         File outputFile = new File(aa);
                         if (!outputFile.isAbsolute()) {
                             outputFile = new File(N, aa);
                         }
-                        I.redirectOutput(outputFile);
+                        if (CC) {
+                            I.redirectOutput(ProcessBuilder.Redirect.appendTo(outputFile));
+                        } else {
+                            I.redirectOutput(outputFile);
+                        }
                     }
-                    
+
                     Process J = I.start();
-                    
+
                     if (aa == null) {
                         BufferedReader K = new BufferedReader(new InputStreamReader(J.getInputStream()));
                         String L;
