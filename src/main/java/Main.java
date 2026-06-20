@@ -176,7 +176,7 @@ public class Main {
                 }
                 if (ee != System.out) ee.close();
             } else if (gg.equals("jobs")) {
-                
+
             } else {
                 String C = System.getenv("PATH");
                 String[] D = C.split(File.pathSeparator);
