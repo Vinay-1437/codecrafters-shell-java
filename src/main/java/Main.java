@@ -95,6 +95,16 @@ public class Main {
                 }
             }
 
+            if (bb.isEmpty()) continue;
+
+            boolean EE = false;
+            if (bb.get(bb.size() - 1).equals("&")) {
+                EE = true;
+                bb.remove(bb.size() - 1);
+            }
+
+            if (bb.isEmpty()) continue;
+
             PrintStream dd = System.out;
             PrintStream ee = System.out;
             if (aa != null) {
@@ -173,7 +183,7 @@ public class Main {
                     }
                 }
             } else if (gg.equals("jobs")) {
-                // Empty implementation for this stage
+                // Empty implementation for now
             } else {
                 String C = System.getenv("PATH");
                 String[] D = C.split(File.pathSeparator);
@@ -235,14 +245,18 @@ public class Main {
 
                     Process J = I.start();
 
-                    if (aa == null) {
-                        BufferedReader K = new BufferedReader(new InputStreamReader(J.getInputStream()));
-                        String L;
-                        while ((L = K.readLine()) != null) {
-                            ee.println(L);
+                    if (EE) {
+                        System.out.println("[1] " + J.pid());
+                    } else {
+                        if (aa == null) {
+                            BufferedReader K = new BufferedReader(new InputStreamReader(J.getInputStream()));
+                            String L;
+                            while ((L = K.readLine()) != null) {
+                                ee.println(L);
+                            }
                         }
+                        J.waitFor();
                     }
-                    J.waitFor();
                 } else {
                     System.out.println(gg + ": command not found");
                 }
