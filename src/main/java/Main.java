@@ -186,14 +186,7 @@ public class Main {
                 }
 
                 if (H && executionFile != null) {
-                    // Fix: Use the absolute path explicitly via an absolute command path hook 
-                    // instead of overwriting bb.get(0) to pass test #IP1
-                    ArrayList<String> CC = new ArrayList<>(bb);
-                    CC.set(0, executionFile.getAbsolutePath());
-                    
                     ProcessBuilder I = new ProcessBuilder(bb.toArray(new String[0]));
-                    // Explicitly set the executable command to execute via its absolute path string
-                    I.command().set(0, executionFile.getAbsolutePath());
                     I.directory(new File(N));
                     
                     if (AA != null) {
