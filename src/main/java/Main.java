@@ -76,6 +76,9 @@ public class Main {
             PrintStream ee = System.out;
             if (aa != null) {
                 File ff = new File(aa);
+                if (!ff.isAbsolute()) {
+                    ff = new File(N, aa);
+                }
                 if (ff.getParentFile() != null && !ff.getParentFile().exists()) {
                     ff.getParentFile().mkdirs();
                 }
@@ -111,7 +114,7 @@ public class Main {
                 if (P.exists() && P.isDirectory()) {
                     N = P.getCanonicalPath();
                 } else {
-                    System.err.println("cd: " + O + ": No such file or directory");
+                    System.out.println("cd: " + O + ": No such file or directory");
                 }
             } else if (gg.equals("type")) {
                 String B = bb.size() > 1 ? bb.get(1) : "";
@@ -137,25 +140,47 @@ public class Main {
                 String C = System.getenv("PATH");
                 String[] D = C.split(File.pathSeparator);
                 boolean H = false;
-                
+                File executionFile = null;
+
                 File directFile = new File(gg);
                 if (directFile.isAbsolute() && directFile.exists() && directFile.canExecute()) {
                     H = true;
-                } else {
+                    executionFile = directFile;
+                } else if (gg.startsWith("./") || gg.startsWith("../")) {
                     File relativeFile = new File(N, gg);
-                    if ((gg.startsWith("./") || gg.startsWith("../")) && relativeFile.exists() && relativeFile.canExecute()) {
+                    if (relativeFile.exists() && relativeFile.canExecute()) {
                         H = true;
+                        executionFile = relativeFile;
                     }
                 }
 
-                if (H) {
+                if (!H) {
+                    for (int i = 0; i < D.length; i++) {
+                        File E = new File(D[i], gg);
+                        if (E.exists() && E.canExecute()) {
+                            H = true;
+                            executionFile = E;
+                            break;
+                        }
+                    }
+                }
+
+                if (H && executionFile != null) {
+                    bb.set(0, executionFile.getAbsolutePath());
                     ProcessBuilder I = new ProcessBuilder(bb.toArray(new String[0]));
                     I.directory(new File(N));
                     I.redirectError(ProcessBuilder.Redirect.INHERIT);
+                    
                     if (aa != null) {
-                        I.redirectOutput(new File(aa));
+                        File outputFile = new File(aa);
+                        if (!outputFile.isAbsolute()) {
+                            outputFile = new File(N, aa);
+                        }
+                        I.redirectOutput(outputFile);
                     }
+                    
                     Process J = I.start();
+                    
                     if (aa == null) {
                         BufferedReader K = new BufferedReader(new InputStreamReader(J.getInputStream()));
                         String L;
@@ -165,30 +190,6 @@ public class Main {
                     }
                     J.waitFor();
                 } else {
-                    for (int i = 0; i < D.length; i++) {
-                        File E = new File(D[i], gg);
-                        if (E.exists() && E.canExecute()) {
-                            H = true;
-                            ProcessBuilder I = new ProcessBuilder(bb.toArray(new String[0]));
-                            I.directory(new File(N));
-                            I.redirectError(ProcessBuilder.Redirect.INHERIT);
-                            if (aa != null) {
-                                I.redirectOutput(new File(aa));
-                            }
-                            Process J = I.start();
-                            if (aa == null) {
-                                BufferedReader K = new BufferedReader(new InputStreamReader(J.getInputStream()));
-                                String L;
-                                while ((L = K.readLine()) != null) {
-                                    ee.println(L);
-                                }
-                            }
-                            J.waitFor();
-                            break;
-                        }
-                    }
-                }
-                if (!H) {
                     System.out.println(gg + ": command not found");
                 }
             }
