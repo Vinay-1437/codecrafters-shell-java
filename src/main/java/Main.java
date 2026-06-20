@@ -1,7 +1,5 @@
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -60,6 +58,15 @@ public class Main {
 
             if (R.isEmpty()) continue;
 
+            // Check if the command should run in the background
+            boolean EE = false;
+            if (R.get(R.size() - 1).equals("&")) {
+                EE = true;
+                R.remove(R.size() - 1);
+            }
+
+            if (R.isEmpty()) continue;
+
             String aa = null;
             String AA = null;
             boolean CC = false;
@@ -97,55 +104,34 @@ public class Main {
 
             if (bb.isEmpty()) continue;
 
-            boolean EE = false;
-            if (bb.get(bb.size() - 1).equals("&")) {
-                EE = true;
-                bb.remove(bb.size() - 1);
-            }
-
-            if (bb.isEmpty()) continue;
-
-            PrintStream dd = System.out;
-            PrintStream ee = System.out;
-            if (aa != null) {
-                File ff = new File(aa);
-                if (!ff.isAbsolute()) {
-                    ff = new File(N, aa);
-                }
-                if (ff.getParentFile() != null && !ff.getParentFile().exists()) {
-                    ff.getParentFile().mkdirs();
-                }
-                ee = new PrintStream(new FileOutputStream(ff, CC));
-            }
-
-            if (AA != null) {
-                File BB = new File(AA);
-                if (!BB.isAbsolute()) {
-                    BB = new File(N, AA);
-                }
-                if (BB.getParentFile() != null && !BB.getParentFile().exists()) {
-                    BB.getParentFile().mkdirs();
-                }
-                if (!BB.exists()) {
-                    BB.createNewFile();
-                }
-            }
-
             String gg = bb.get(0);
 
             if (gg.equals("exit")) {
-                if (ee != dd) ee.close();
                 System.exit(0);
             } else if (gg.equals("echo")) {
+                PrintStream ee = System.out;
+                if (aa != null) {
+                    File ff = new File(aa);
+                    if (!ff.isAbsolute()) ff = new File(N, aa);
+                    if (ff.getParentFile() != null && !ff.getParentFile().exists()) ff.getParentFile().mkdirs();
+                    ee = new PrintStream(new FileOutputStream(ff, CC));
+                }
                 for (int W = 1; W < bb.size(); W++) {
-                    if (W > 1) {
-                        ee.print(" ");
-                    }
+                    if (W > 1) ee.print(" ");
                     ee.print(bb.get(W));
                 }
                 ee.println();
+                if (ee != System.out) ee.close();
             } else if (gg.equals("pwd")) {
+                PrintStream ee = System.out;
+                if (aa != null) {
+                    File ff = new File(aa);
+                    if (!ff.isAbsolute()) ff = new File(N, aa);
+                    if (ff.getParentFile() != null && !ff.getParentFile().exists()) ff.getParentFile().mkdirs();
+                    ee = new PrintStream(new FileOutputStream(ff, CC));
+                }
                 ee.println(N);
+                if (ee != System.out) ee.close();
             } else if (gg.equals("cd")) {
                 String O = bb.size() > 1 ? bb.get(1) : "~";
                 File P;
@@ -163,6 +149,13 @@ public class Main {
                     System.out.println("cd: " + O + ": No such file or directory");
                 }
             } else if (gg.equals("type")) {
+                PrintStream ee = System.out;
+                if (aa != null) {
+                    File ff = new File(aa);
+                    if (!ff.isAbsolute()) ff = new File(N, aa);
+                    if (ff.getParentFile() != null && !ff.getParentFile().exists()) ff.getParentFile().mkdirs();
+                    ee = new PrintStream(new FileOutputStream(ff, CC));
+                }
                 String B = bb.size() > 1 ? bb.get(1) : "";
                 if (B.equals("echo") || B.equals("exit") || B.equals("type") || B.equals("pwd") || B.equals("cd") || B.equals("jobs")) {
                     ee.println(B + " is a shell builtin");
@@ -182,8 +175,9 @@ public class Main {
                         ee.println(B + ": not found");
                     }
                 }
+                if (ee != System.out) ee.close();
             } else if (gg.equals("jobs")) {
-                // Empty implementation for now
+                // Empty implementation
             } else {
                 String C = System.getenv("PATH");
                 String[] D = C.split(File.pathSeparator);
@@ -217,6 +211,7 @@ public class Main {
                     ProcessBuilder I = new ProcessBuilder(bb.toArray(new String[0]));
                     I.directory(new File(N));
 
+                    // Setup Stderr
                     if (AA != null) {
                         File errorFile = new File(AA);
                         if (!errorFile.isAbsolute()) {
@@ -231,6 +226,7 @@ public class Main {
                         I.redirectError(ProcessBuilder.Redirect.INHERIT);
                     }
 
+                    // Setup Stdout
                     if (aa != null) {
                         File outputFile = new File(aa);
                         if (!outputFile.isAbsolute()) {
@@ -241,29 +237,19 @@ public class Main {
                         } else {
                             I.redirectOutput(outputFile);
                         }
+                    } else {
+                        I.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                     }
 
                     Process J = I.start();
 
-                    if (EE) {
-                        System.out.println("[1] " + J.pid());
-                    } else {
-                        if (aa == null) {
-                            BufferedReader K = new BufferedReader(new InputStreamReader(J.getInputStream()));
-                            String L;
-                            while ((L = K.readLine()) != null) {
-                                ee.println(L);
-                            }
-                        }
+                    // Only wait if it's running in the foreground
+                    if (!EE) {
                         J.waitFor();
                     }
                 } else {
                     System.out.println(gg + ": command not found");
                 }
-            }
-
-            if (ee != dd) {
-                ee.close();
             }
         }
     }
