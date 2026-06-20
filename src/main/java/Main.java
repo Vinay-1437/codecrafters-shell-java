@@ -60,45 +60,45 @@ public class Main {
 
             if (R.isEmpty()) continue;
 
-            String AA = null;
-            ArrayList<String> BB = new ArrayList<>();
-            for (int CC = 0; CC < R.size(); CC++) {
-                if (R.get(CC).equals(">") || R.get(CC).equals("1>")) {
-                    if (CC + 1 < R.size()) {
-                        AA = R.get(CC + 1);
+            String aa = null;
+            ArrayList<String> bb = new ArrayList<>();
+            for (int cc = 0; cc < R.size(); cc++) {
+                if (R.get(cc).equals(">") || R.get(cc).equals("1>")) {
+                    if (cc + 1 < R.size()) {
+                        aa = R.get(cc + 1);
                     }
                     break;
                 }
-                BB.add(R.get(CC));
+                bb.add(R.get(cc));
             }
 
-            PrintStream originalOut = System.out;
-            PrintStream out = System.out;
-            if (AA != null) {
-                File outputFile = new File(AA);
-                if (outputFile.getParentFile() != null && !outputFile.getParentFile().exists()) {
-                    outputFile.getParentFile().mkdirs();
+            PrintStream dd = System.out;
+            PrintStream ee = System.out;
+            if (aa != null) {
+                File ff = new File(aa);
+                if (ff.getParentFile() != null && !ff.getParentFile().exists()) {
+                    ff.getParentFile().mkdirs();
                 }
-                out = new PrintStream(new FileOutputStream(outputFile));
+                ee = new PrintStream(new FileOutputStream(ff));
             }
 
-            String cmd = BB.get(0);
+            String gg = bb.get(0);
 
-            if (cmd.equals("exit")) {
-                if (out != originalOut) out.close();
+            if (gg.equals("exit")) {
+                if (ee != dd) ee.close();
                 System.exit(0);
-            } else if (cmd.equals("echo")) {
-                for (int W = 1; W < BB.size(); W++) {
+            } else if (gg.equals("echo")) {
+                for (int W = 1; W < bb.size(); W++) {
                     if (W > 1) {
-                        out.print(" ");
+                        ee.print(" ");
                     }
-                    out.print(BB.get(W));
+                    ee.print(bb.get(W));
                 }
-                out.println();
-            } else if (cmd.equals("pwd")) {
-                out.println(N);
-            } else if (cmd.equals("cd")) {
-                String O = BB.size() > 1 ? BB.get(1) : "~";
+                ee.println();
+            } else if (gg.equals("pwd")) {
+                ee.println(N);
+            } else if (gg.equals("cd")) {
+                String O = bb.size() > 1 ? bb.get(1) : "~";
                 File P;
                 if (O.equals("~")) {
                     String Q = System.getenv("HOME");
@@ -113,24 +113,24 @@ public class Main {
                 } else {
                     System.err.println("cd: " + O + ": No such file or directory");
                 }
-            } else if (cmd.equals("type")) {
-                String B = BB.size() > 1 ? BB.get(1) : "";
+            } else if (gg.equals("type")) {
+                String B = bb.size() > 1 ? bb.get(1) : "";
                 if (B.equals("echo") || B.equals("exit") || B.equals("type") || B.equals("pwd") || B.equals("cd")) {
-                    out.println(B + " is a shell builtin");
+                    ee.println(B + " is a shell builtin");
                 } else {
                     String C = System.getenv("PATH");
                     String[] D = C.split(File.pathSeparator);
-                    boolean found = false;
+                    boolean hh = false;
                     for (int i = 0; i < D.length; i++) {
                         File E = new File(D[i], B);
                         if (E.exists() && E.canExecute()) {
-                            out.println(B + " is " + E.getAbsolutePath());
-                            found = true;
+                            ee.println(B + " is " + E.getAbsolutePath());
+                            hh = true;
                             break;
                         }
                     }
-                    if (!found) {
-                        out.println(B + ": not found");
+                    if (!hh) {
+                        ee.println(B + ": not found");
                     }
                 }
             } else {
@@ -138,24 +138,24 @@ public class Main {
                 String[] D = C.split(File.pathSeparator);
                 boolean H = false;
                 for (int i = 0; i < D.length; i++) {
-                    File E = new File(D[i], cmd);
+                    File E = new File(D[i], gg);
                     if (E.exists() && E.canExecute()) {
                         H = true;
-                        ProcessBuilder I = new ProcessBuilder(BB.toArray(new String[0]));
+                        ProcessBuilder I = new ProcessBuilder(bb.toArray(new String[0]));
                         I.directory(new File(N));
                         I.redirectError(ProcessBuilder.Redirect.INHERIT);
                         
-                        if (AA != null) {
-                            I.redirectOutput(new File(AA));
+                        if (aa != null) {
+                            I.redirectOutput(new File(aa));
                         }
                         
                         Process J = I.start();
                         
-                        if (AA == null) {
+                        if (aa == null) {
                             BufferedReader K = new BufferedReader(new InputStreamReader(J.getInputStream()));
                             String L;
                             while ((L = K.readLine()) != null) {
-                                out.println(L);
+                                ee.println(L);
                             }
                         }
                         J.waitFor();
@@ -163,12 +163,12 @@ public class Main {
                     }
                 }
                 if (!H) {
-                    System.out.println(cmd + ": command not found");
+                    System.out.println(gg + ": command not found");
                 }
             }
 
-            if (out != originalOut) {
-                out.close();
+            if (ee != dd) {
+                ee.close();
             }
         }
     }
