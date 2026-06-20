@@ -1,7 +1,5 @@
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -11,6 +9,7 @@ public class Main {
         Scanner sc = new Scanner(System.in);
         String N = System.getProperty("user.dir");
         int FF = 1;
+        ArrayList<String> GG = new ArrayList<>();
 
         while (true) {
             System.out.print("$ ");
@@ -190,7 +189,17 @@ public class Main {
                 }
                 if (ee != System.out) ee.close();
             } else if (gg.equals("jobs")) {
-
+                PrintStream ee = System.out;
+                if (aa != null) {
+                    File ff = new File(aa);
+                    if (!ff.isAbsolute()) ff = new File(N, aa);
+                    if (ff.getParentFile() != null && !ff.getParentFile().exists()) ff.getParentFile().mkdirs();
+                    ee = new PrintStream(new FileOutputStream(ff, CC));
+                }
+                for (String HH : GG) {
+                    ee.println(HH);
+                }
+                if (ee != System.out) ee.close();
             } else {
                 String C = System.getenv("PATH");
                 String[] D = C.split(File.pathSeparator);
@@ -256,6 +265,9 @@ public class Main {
 
                     if (EE) {
                         System.out.println("[" + FF + "] " + J.pid());
+                        String II = String.join(" ", bb) + " &";
+                        String JJ = String.format("[%d]+  %-24s%s", FF, "Running", II);
+                        GG.add(JJ);
                         FF++;
                     } else {
                         J.waitFor();
