@@ -43,7 +43,9 @@ public class Main {
             System.out.print("$ ");
             if (!sc.hasNextLine()) break;
             String s = sc.nextLine();
-            if (s.trim().isEmpty()) continue;
+            if (s.trim().isEmpty()) {
+                continue;
+            }
 
             ArrayList<String> R = new ArrayList<>();
             StringBuilder S = new StringBuilder();
