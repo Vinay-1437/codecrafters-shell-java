@@ -29,6 +29,9 @@ public class Main {
         else if(B.equals("type")){
             System.out.println("type is a shell builtin");
         }
+        else if(B.equals("pwd")){
+            System.out.println("pwd is a shell builtin");
+        }
         else{
             String C=System.getenv("PATH");
             String[] D=C.split(File.pathSeparator);
