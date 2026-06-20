@@ -1,8 +1,8 @@
-import java.io.File;
-import java.util.Scanner;
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -232,50 +232,74 @@ public class Main {
                 if(S.length()>0){
                     R.add(S.toString());
                 }
-
                 String[] F=R.toArray(new String[0]);
 
-                String G=F[0];
+String AA=null;
 
-                String C=System.getenv("PATH");
-                String[] D=C.split(File.pathSeparator);
+ArrayList<String> BB=new ArrayList<>();
 
-                boolean H=false;
+for(int CC=0;CC<F.length;CC++){
 
-                for(int i=0;i<D.length;i++){
+    if(F[CC].equals(">") || F[CC].equals("1>")){
 
-                    File E=new File(D[i],G);
+        if(CC+1<F.length){
+            AA=F[CC+1];
+        }
 
-                    if(E.exists() && E.canExecute()){
+        break;
+    }
 
-                        H=true;
+    BB.add(F[CC]);
+}
 
-                        ProcessBuilder I=new ProcessBuilder(F);
+F=BB.toArray(new String[0]);
 
-                        I.directory(new File(N));
+String G=F[0];
 
-                        I.redirectErrorStream(true);
+String C=System.getenv("PATH");
+String[] D=C.split(File.pathSeparator);
 
-                        Process J=I.start();
+boolean H=false;
 
-                        BufferedReader K=new BufferedReader(
-                                new InputStreamReader(J.getInputStream()));
+for(int i=0;i<D.length;i++){
 
-                        String L;
+    File E=new File(D[i],G);
 
-                        while((L=K.readLine())!=null){
-                            System.out.println(L);
-                        }
+    if(E.exists() && E.canExecute()){
 
-                        J.waitFor();
+        H=true;
 
-                        break;
-                    }
-                }
+        ProcessBuilder I=new ProcessBuilder(F);
 
-                if(!H){
-                    System.out.println(s+": command not found");
-                }
+        I.directory(new File(N));
+
+        if(AA!=null){
+            I.redirectOutput(new File(AA));
+        }
+
+        Process J=I.start();
+
+        if(AA==null){
+
+            BufferedReader K=new BufferedReader(
+                    new InputStreamReader(J.getInputStream()));
+
+            String L;
+
+            while((L=K.readLine())!=null){
+                System.out.println(L);
+            }
+        }
+
+        J.waitFor();
+
+        break;
+    }
+}
+
+if(!H){
+    System.out.println(s+": command not found");
+}
             }
         }
     }
