@@ -9,7 +9,8 @@ public class Main {
         Scanner sc = new Scanner(System.in);
         String N = System.getProperty("user.dir");
         int FF = 1;
-        ArrayList<String> GG = new ArrayList<>();
+        ArrayList<Integer> KK = new ArrayList<>();
+        ArrayList<String> LL = new ArrayList<>();
 
         while (true) {
             System.out.print("$ ");
@@ -196,8 +197,18 @@ public class Main {
                     if (ff.getParentFile() != null && !ff.getParentFile().exists()) ff.getParentFile().mkdirs();
                     ee = new PrintStream(new FileOutputStream(ff, CC));
                 }
-                for (String HH : GG) {
-                    ee.println(HH);
+                int MM = KK.size();
+                for (int NN = 0; NN < MM; NN++) {
+                    int OO = KK.get(NN);
+                    String PP = LL.get(NN);
+                    char QQ = ' ';
+                    if (NN == MM - 1) {
+                        QQ = '+';
+                    } else if (NN == MM - 2) {
+                        QQ = '-';
+                    }
+                    String RR = String.format("[%d]%c  %-24s%s", OO, QQ, "Running", PP);
+                    ee.println(RR);
                 }
                 if (ee != System.out) ee.close();
             } else {
@@ -265,9 +276,9 @@ public class Main {
 
                     if (EE) {
                         System.out.println("[" + FF + "] " + J.pid());
-                        String II = String.join(" ", bb) + " &";
-                        String JJ = String.format("[%d]+  %-24s%s", FF, "Running", II);
-                        GG.add(JJ);
+                        String SS = String.join(" ", bb) + " &";
+                        KK.add(FF);
+                        LL.add(SS);
                         FF++;
                     } else {
                         J.waitFor();
