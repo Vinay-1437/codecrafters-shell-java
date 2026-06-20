@@ -137,29 +137,55 @@ public class Main {
                 String C = System.getenv("PATH");
                 String[] D = C.split(File.pathSeparator);
                 boolean H = false;
-                for (int i = 0; i < D.length; i++) {
-                    File E = new File(D[i], gg);
-                    if (E.exists() && E.canExecute()) {
+                
+                File directFile = new File(gg);
+                if (directFile.isAbsolute() && directFile.exists() && directFile.canExecute()) {
+                    H = true;
+                } else {
+                    File relativeFile = new File(N, gg);
+                    if ((gg.startsWith("./") || gg.startsWith("../")) && relativeFile.exists() && relativeFile.canExecute()) {
                         H = true;
-                        ProcessBuilder I = new ProcessBuilder(bb.toArray(new String[0]));
-                        I.directory(new File(N));
-                        I.redirectError(ProcessBuilder.Redirect.INHERIT);
-                        
-                        if (aa != null) {
-                            I.redirectOutput(new File(aa));
+                    }
+                }
+
+                if (H) {
+                    ProcessBuilder I = new ProcessBuilder(bb.toArray(new String[0]));
+                    I.directory(new File(N));
+                    I.redirectError(ProcessBuilder.Redirect.INHERIT);
+                    if (aa != null) {
+                        I.redirectOutput(new File(aa));
+                    }
+                    Process J = I.start();
+                    if (aa == null) {
+                        BufferedReader K = new BufferedReader(new InputStreamReader(J.getInputStream()));
+                        String L;
+                        while ((L = K.readLine()) != null) {
+                            ee.println(L);
                         }
-                        
-                        Process J = I.start();
-                        
-                        if (aa == null) {
-                            BufferedReader K = new BufferedReader(new InputStreamReader(J.getInputStream()));
-                            String L;
-                            while ((L = K.readLine()) != null) {
-                                ee.println(L);
+                    }
+                    J.waitFor();
+                } else {
+                    for (int i = 0; i < D.length; i++) {
+                        File E = new File(D[i], gg);
+                        if (E.exists() && E.canExecute()) {
+                            H = true;
+                            ProcessBuilder I = new ProcessBuilder(bb.toArray(new String[0]));
+                            I.directory(new File(N));
+                            I.redirectError(ProcessBuilder.Redirect.INHERIT);
+                            if (aa != null) {
+                                I.redirectOutput(new File(aa));
                             }
+                            Process J = I.start();
+                            if (aa == null) {
+                                BufferedReader K = new BufferedReader(new InputStreamReader(J.getInputStream()));
+                                String L;
+                                while ((L = K.readLine()) != null) {
+                                    ee.println(L);
+                                }
+                            }
+                            J.waitFor();
+                            break;
                         }
-                        J.waitFor();
-                        break;
                     }
                 }
                 if (!H) {
