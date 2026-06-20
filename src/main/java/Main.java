@@ -21,7 +21,11 @@ public class Main {
         else if(s.startsWith("cd ")){
             String O=s.substring(3);
             File P;
-            if(O.startsWith("/")){
+            if (O.equals("~")){
+                String Q=System.getenv("HOME");
+                P=new File(Q);
+            }
+            else if(O.startsWith("/")){
                 P=new File(O);
             }
             else{
