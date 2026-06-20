@@ -1,8 +1,8 @@
-import java.io.BufferedReader;
 import java.io.File;
+import java.util.Scanner;
+import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
-import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -27,15 +27,19 @@ public class Main {
                 StringBuilder S=new StringBuilder();
 
                 boolean T=false;
+                boolean X=false;
 
                 for(int U=0;U<s.length();U++){
 
                     char V=s.charAt(U);
 
-                    if(V=='\''){
+                    if(V=='\'' && !X){
                         T=!T;
                     }
-                    else if(Character.isWhitespace(V) && !T){
+                    else if(V=='"' && !T){
+                        X=!X;
+                    }
+                    else if(Character.isWhitespace(V) && !T && !X){
 
                         if(S.length()>0){
                             R.add(S.toString());
