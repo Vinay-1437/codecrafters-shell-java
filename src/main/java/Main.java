@@ -11,6 +11,7 @@ public class Main {
         int FF = 1;
         ArrayList<Integer> KK = new ArrayList<>();
         ArrayList<String> LL = new ArrayList<>();
+        ArrayList<Process> UU = new ArrayList<>();
 
         while (true) {
             System.out.print("$ ");
@@ -198,17 +199,32 @@ public class Main {
                     ee = new PrintStream(new FileOutputStream(ff, CC));
                 }
                 int MM = KK.size();
+                ArrayList<Integer> VV = new ArrayList<>();
                 for (int NN = 0; NN < MM; NN++) {
                     int OO = KK.get(NN);
                     String PP = LL.get(NN);
+                    Process WW = UU.get(NN);
                     char QQ = ' ';
                     if (NN == MM - 1) {
                         QQ = '+';
                     } else if (NN == MM - 2) {
                         QQ = '-';
                     }
-                    String RR = String.format("[%d]%c  %-24s%s", OO, QQ, "Running", PP);
-                    ee.println(RR);
+                    if (!WW.isAlive()) {
+                        String XX = PP.endsWith(" &") ? PP.substring(0, PP.length() - 2) : PP;
+                        String RR = String.format("[%d]%c  %-24s%s", OO, QQ, "Done", XX);
+                        ee.println(RR);
+                        VV.add(NN);
+                    } else {
+                        String RR = String.format("[%d]%c  %-24s%s", OO, QQ, "Running", PP);
+                        ee.println(RR);
+                    }
+                }
+                for (int YY = VV.size() - 1; YY >= 0; YY--) {
+                    int ZZ = VV.get(YY);
+                    KK.remove(ZZ);
+                    LL.remove(ZZ);
+                    UU.remove(ZZ);
                 }
                 if (ee != System.out) ee.close();
             } else {
@@ -279,6 +295,7 @@ public class Main {
                         String SS = String.join(" ", bb) + " &";
                         KK.add(FF);
                         LL.add(SS);
+                        UU.add(J);
                         FF++;
                     } else {
                         J.waitFor();
