@@ -143,15 +143,19 @@ public class Main {
                 StringBuilder S=new StringBuilder();
 
                 boolean T=false;
+                boolean X=false;
 
                 for(int U=0;U<s.length();U++){
 
                     char V=s.charAt(U);
 
-                    if(V=='\''){
+                    if(V=='\'' && !X){
                         T=!T;
                     }
-                    else if(Character.isWhitespace(V) && !T){
+                    else if(V=='"' && !T){
+                        X=!X;
+                    }
+                    else if(Character.isWhitespace(V) && !T && !X){
 
                         if(S.length()>0){
                             R.add(S.toString());
