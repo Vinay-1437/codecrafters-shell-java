@@ -63,6 +63,7 @@ public class Main {
             String aa = null;
             String AA = null;
             boolean CC = false;
+            boolean DD = false;
             ArrayList<String> bb = new ArrayList<>();
             for (int cc = 0; cc < R.size(); cc++) {
                 if (R.get(cc).equals(">") || R.get(cc).equals("1>")) {
@@ -80,6 +81,13 @@ public class Main {
                 } else if (R.get(cc).equals("2>")) {
                     if (cc + 1 < R.size()) {
                         AA = R.get(cc + 1);
+                        DD = false;
+                        cc++;
+                    }
+                } else if (R.get(cc).equals("2>>")) {
+                    if (cc + 1 < R.size()) {
+                        AA = R.get(cc + 1);
+                        DD = true;
                         cc++;
                     }
                 } else {
@@ -111,6 +119,7 @@ public class Main {
                 if (!BB.exists()) {
                     BB.createNewFile();
                 }
+                // If appending to stderr for builtins is needed, it can be handled with an explicit FileOutputStream here
             }
 
             String gg = bb.get(0);
@@ -202,7 +211,11 @@ public class Main {
                         if (!errorFile.isAbsolute()) {
                             errorFile = new File(N, AA);
                         }
-                        I.redirectError(errorFile);
+                        if (DD) {
+                            I.redirectError(ProcessBuilder.Redirect.appendTo(errorFile));
+                        } else {
+                            I.redirectError(errorFile);
+                        }
                     } else {
                         I.redirectError(ProcessBuilder.Redirect.INHERIT);
                     }
