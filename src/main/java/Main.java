@@ -61,13 +61,22 @@ public class Main {
             if (R.isEmpty()) continue;
 
             String aa = null;
+            String AA = null;
             ArrayList<String> bb = new ArrayList<>();
             for (int cc = 0; cc < R.size(); cc++) {
                 if (R.get(cc).equals(">") || R.get(cc).equals("1>")) {
                     if (cc + 1 < R.size()) {
                         aa = R.get(cc + 1);
+                        cc++;
                     }
-                    break;
+                    continue;
+                }
+                if (R.get(cc).equals("2>")) {
+                    if (cc + 1 < R.size()) {
+                        AA = R.get(cc + 1);
+                        cc++;
+                    }
+                    continue;
                 }
                 bb.add(R.get(cc));
             }
@@ -83,6 +92,19 @@ public class Main {
                     ff.getParentFile().mkdirs();
                 }
                 ee = new PrintStream(new FileOutputStream(ff));
+            }
+
+            if (AA != null) {
+                File BB = new File(AA);
+                if (!BB.isAbsolute()) {
+                    BB = new File(N, AA);
+                }
+                if (BB.getParentFile() != null && !BB.getParentFile().exists()) {
+                    BB.getParentFile().mkdirs();
+                }
+                if (!BB.exists()) {
+                    BB.createNewFile();
+                }
             }
 
             String gg = bb.get(0);
@@ -169,7 +191,16 @@ public class Main {
                     bb.set(0, executionFile.getAbsolutePath());
                     ProcessBuilder I = new ProcessBuilder(bb.toArray(new String[0]));
                     I.directory(new File(N));
-                    I.redirectError(ProcessBuilder.Redirect.INHERIT);
+                    
+                    if (AA != null) {
+                        File errorFile = new File(AA);
+                        if (!errorFile.isAbsolute()) {
+                            errorFile = new File(N, AA);
+                        }
+                        I.redirectError(errorFile);
+                    } else {
+                        I.redirectError(ProcessBuilder.Redirect.INHERIT);
+                    }
                     
                     if (aa != null) {
                         File outputFile = new File(aa);
