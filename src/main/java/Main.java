@@ -14,6 +14,32 @@ public class Main {
         ArrayList<Process> UU = new ArrayList<>();
 
         while (true) {
+            int MM = KK.size();
+            ArrayList<Integer> VV = new ArrayList<>();
+            for (int NN = 0; NN < MM; NN++) {
+                int OO = KK.get(NN);
+                String PP = LL.get(NN);
+                Process WW = UU.get(NN);
+                char QQ = ' ';
+                if (NN == MM - 1) {
+                    QQ = '+';
+                } else if (NN == MM - 2) {
+                    QQ = '-';
+                }
+                if (!WW.isAlive()) {
+                    String XX = PP.endsWith(" &") ? PP.substring(0, PP.length() - 2) : PP;
+                    String RR = String.format("[%d]%c  %-24s%s", OO, QQ, "Done", XX);
+                    System.out.println(RR);
+                    VV.add(NN);
+                }
+            }
+            for (int YY = VV.size() - 1; YY >= 0; YY--) {
+                int ZZ = VV.get(YY);
+                KK.remove(ZZ);
+                LL.remove(ZZ);
+                UU.remove(ZZ);
+            }
+
             System.out.print("$ ");
             if (!sc.hasNextLine()) break;
             String s = sc.nextLine();
@@ -198,33 +224,33 @@ public class Main {
                     if (ff.getParentFile() != null && !ff.getParentFile().exists()) ff.getParentFile().mkdirs();
                     ee = new PrintStream(new FileOutputStream(ff, CC));
                 }
-                int MM = KK.size();
-                ArrayList<Integer> VV = new ArrayList<>();
-                for (int NN = 0; NN < MM; NN++) {
-                    int OO = KK.get(NN);
-                    String PP = LL.get(NN);
-                    Process WW = UU.get(NN);
-                    char QQ = ' ';
-                    if (NN == MM - 1) {
-                        QQ = '+';
-                    } else if (NN == MM - 2) {
-                        QQ = '-';
+                int AAA = KK.size();
+                ArrayList<Integer> BBB = new ArrayList<>();
+                for (int CCC = 0; CCC < AAA; CCC++) {
+                    int DDD = KK.get(CCC);
+                    String EEE = LL.get(CCC);
+                    Process FFF = UU.get(CCC);
+                    char GGG = ' ';
+                    if (CCC == AAA - 1) {
+                        GGG = '+';
+                    } else if (CCC == AAA - 2) {
+                        GGG = '-';
                     }
-                    if (!WW.isAlive()) {
-                        String XX = PP.endsWith(" &") ? PP.substring(0, PP.length() - 2) : PP;
-                        String RR = String.format("[%d]%c  %-24s%s", OO, QQ, "Done", XX);
-                        ee.println(RR);
-                        VV.add(NN);
+                    if (!FFF.isAlive()) {
+                        String HHH = EEE.endsWith(" &") ? EEE.substring(0, EEE.length() - 2) : EEE;
+                        String III = String.format("[%d]%c  %-24s%s", DDD, GGG, "Done", HHH);
+                        ee.println(III);
+                        BBB.add(CCC);
                     } else {
-                        String RR = String.format("[%d]%c  %-24s%s", OO, QQ, "Running", PP);
-                        ee.println(RR);
+                        String III = String.format("[%d]%c  %-24s%s", DDD, GGG, "Running", EEE);
+                        ee.println(III);
                     }
                 }
-                for (int YY = VV.size() - 1; YY >= 0; YY--) {
-                    int ZZ = VV.get(YY);
-                    KK.remove(ZZ);
-                    LL.remove(ZZ);
-                    UU.remove(ZZ);
+                for (int JJJ = BBB.size() - 1; JJJ >= 0; JJJ--) {
+                    int KKK = BBB.get(JJJ);
+                    KK.remove(KKK);
+                    LL.remove(KKK);
+                    UU.remove(KKK);
                 }
                 if (ee != System.out) ee.close();
             } else {
