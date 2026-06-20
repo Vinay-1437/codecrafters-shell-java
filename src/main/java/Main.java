@@ -1,5 +1,7 @@
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -103,6 +105,17 @@ public class Main {
             }
 
             if (bb.isEmpty()) continue;
+
+            if (AA != null) {
+                File BB = new File(AA);
+                if (!BB.isAbsolute()) {
+                    BB = new File(N, AA);
+                }
+                if (BB.getParentFile() != null && !BB.getParentFile().exists()) {
+                    BB.getParentFile().mkdirs();
+                }
+                new FileOutputStream(BB, DD).close();
+            }
 
             String gg = bb.get(0);
 
