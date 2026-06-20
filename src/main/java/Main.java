@@ -20,9 +20,15 @@ public class Main {
         }
         else if(s.startsWith("cd ")){
             String O=s.substring(3);
-            File P=new File(O);
+            File P;
+            if(O.startsWith("/")){
+                P=new File(O);
+            }
+            else{
+                P=new File(N,O);
+            }
             if(P.exists() && P.isDirectory()){
-                  N=P.getAbsolutePath();
+                  N=P.getCanonicalPath();
             }
             else{
                 System.out.println("cd: "+O+": No such file or directory");
