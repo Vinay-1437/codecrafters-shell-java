@@ -5,6 +5,7 @@ import java.util.Scanner;
 public class Main {
     public static void main(String[] args) throws Exception {
         Scanner sc=new Scanner(System.in);
+        String N=System.getProperty("user.dir");
         while(true){
         System.out.print("$ ");
         String s=sc.nextLine();
@@ -15,8 +16,17 @@ public class Main {
             System.out.println(s.substring(5));
         }
         else if(s.equals("pwd")){
-            String M=System.getProperty("user.dir");
-            System.out.println(M);
+            System.out.println(N);
+        }
+        else if(s.startsWith("cd ")){
+            String O=s.substring(3);
+            File P=new File(O);
+            if(P.exists() && P.isDirectory()){
+                  N=P.getAbsolutePath();
+            }
+            else{
+                System.out.println("cd: "+O+": No such file or directory");
+            }
         }
         else if(s.startsWith("type ")){
             String B=s.substring(5);
@@ -31,6 +41,9 @@ public class Main {
         }
         else if(B.equals("pwd")){
             System.out.println("pwd is a shell builtin");
+        }
+        else if(B.equals("cd")){
+            System.out.println("cd is a shell builtin");
         }
         else{
             String C=System.getenv("PATH");
