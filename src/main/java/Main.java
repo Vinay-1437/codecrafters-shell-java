@@ -119,7 +119,6 @@ public class Main {
                 if (!BB.exists()) {
                     BB.createNewFile();
                 }
-                // If appending to stderr for builtins is needed, it can be handled with an explicit FileOutputStream here
             }
 
             String gg = bb.get(0);
@@ -155,7 +154,7 @@ public class Main {
                 }
             } else if (gg.equals("type")) {
                 String B = bb.size() > 1 ? bb.get(1) : "";
-                if (B.equals("echo") || B.equals("exit") || B.equals("type") || B.equals("pwd") || B.equals("cd")) {
+                if (B.equals("echo") || B.equals("exit") || B.equals("type") || B.equals("pwd") || B.equals("cd") || B.equals("jobs")) {
                     ee.println(B + " is a shell builtin");
                 } else {
                     String C = System.getenv("PATH");
@@ -173,6 +172,8 @@ public class Main {
                         ee.println(B + ": not found");
                     }
                 }
+            } else if (gg.equals("jobs")) {
+                // Empty implementation for this stage
             } else {
                 String C = System.getenv("PATH");
                 String[] D = C.split(File.pathSeparator);
