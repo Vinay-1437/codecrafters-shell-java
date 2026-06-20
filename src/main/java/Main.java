@@ -14,6 +14,10 @@ public class Main {
         else if(s.startsWith("echo")){
             System.out.println(s.substring(5));
         }
+        else if(s.equals("pwd")){
+            String M=System.getProperty("user.dir");
+            System.out.println(M);
+        }
         else if(s.startsWith("type ")){
             String B=s.substring(5);
         if(B.equals("echo")){
