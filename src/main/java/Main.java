@@ -1,305 +1,174 @@
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStreamReader;
+import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) throws Exception {
+        Scanner sc = new Scanner(System.in);
+        String N = System.getProperty("user.dir");
 
-        Scanner sc=new Scanner(System.in);
-
-        String N=System.getProperty("user.dir");
-
-        while(true){
-
+        while (true) {
             System.out.print("$ ");
-            String s=sc.nextLine();
+            if (!sc.hasNextLine()) break;
+            String s = sc.nextLine();
+            if (s.trim().isEmpty()) continue;
 
-            if(s.equals("exit")){
-                System.exit(0);
-            }
+            ArrayList<String> R = new ArrayList<>();
+            StringBuilder S = new StringBuilder();
+            boolean T = false;
+            boolean X = false;
 
-            else if(s.startsWith("echo")){
-
-                ArrayList<String> R=new ArrayList<>();
-
-                StringBuilder S=new StringBuilder();
-
-                boolean T=false;
-                boolean X=false;
-
-                for(int U=0;U<s.length();U++){
-
-                    char V=s.charAt(U);
-
-                    if(V=='\\' && !T && !X){
-
-                        if(U+1<s.length()){
-
-                            char Y=s.charAt(U+1);
-
-                            S.append(Y);
-
-                            U++;
-                        }
+            for (int U = 0; U < s.length(); U++) {
+                char V = s.charAt(U);
+                if (V == '\\' && !T && !X) {
+                    if (U + 1 < s.length()) {
+                        S.append(s.charAt(U + 1));
+                        U++;
                     }
-                    else if(V=='\\' && X){
-
-                        if(U+1<s.length()){
-
-                            char Z=s.charAt(U+1);
-
-                            if(Z=='\\' || Z=='"'){
-                                S.append(Z);
-                                U++;
-                            }
-                            else{
-                                S.append(V);
-                            }
-                        }
-                        else{
+                } else if (V == '\\' && X) {
+                    if (U + 1 < s.length()) {
+                        char Z = s.charAt(U + 1);
+                        if (Z == '\\' || Z == '"') {
+                            S.append(Z);
+                            U++;
+                        } else {
                             S.append(V);
                         }
-                    }
-                    else if(V=='\'' && !X){
-                        T=!T;
-                    }
-                    else if(V=='"' && !T){
-                        X=!X;
-                    }
-                    else if(Character.isWhitespace(V) && !T && !X){
-
-                        if(S.length()>0){
-                            R.add(S.toString());
-                            S.setLength(0);
-                        }
-                    }
-                    else{
+                    } else {
                         S.append(V);
                     }
-                }
-
-                if(S.length()>0){
-                    R.add(S.toString());
-                }
-
-                for(int W=1;W<R.size();W++){
-
-                    if(W>1){
-                        System.out.print(" ");
+                } else if (V == '\'' && !X) {
+                    T = !T;
+                } else if (V == '"' && !T) {
+                    X = !X;
+                } else if (Character.isWhitespace(V) && !T && !X) {
+                    if (S.length() > 0) {
+                        R.add(S.toString());
+                        S.setLength(0);
                     }
-
-                    System.out.print(R.get(W));
+                } else {
+                    S.append(V);
                 }
-
-                System.out.println();
+            }
+            if (S.length() > 0) {
+                R.add(S.toString());
             }
 
-            else if(s.equals("pwd")){
-                System.out.println(N);
+            if (R.isEmpty()) continue;
+
+            String AA = null;
+            ArrayList<String> BB = new ArrayList<>();
+            for (int CC = 0; CC < R.size(); CC++) {
+                if (R.get(CC).equals(">") || R.get(CC).equals("1>")) {
+                    if (CC + 1 < R.size()) {
+                        AA = R.get(CC + 1);
+                    }
+                    break;
+                }
+                BB.add(R.get(CC));
             }
 
-            else if(s.startsWith("cd ")){
+            PrintStream originalOut = System.out;
+            PrintStream out = System.out;
+            if (AA != null) {
+                File outputFile = new File(AA);
+                if (outputFile.getParentFile() != null && !outputFile.getParentFile().exists()) {
+                    outputFile.getParentFile().mkdirs();
+                }
+                out = new PrintStream(new FileOutputStream(outputFile));
+            }
 
-                String O=s.substring(3);
+            String cmd = BB.get(0);
 
+            if (cmd.equals("exit")) {
+                if (out != originalOut) out.close();
+                System.exit(0);
+            } else if (cmd.equals("echo")) {
+                for (int W = 1; W < BB.size(); W++) {
+                    if (W > 1) {
+                        out.print(" ");
+                    }
+                    out.print(BB.get(W));
+                }
+                out.println();
+            } else if (cmd.equals("pwd")) {
+                out.println(N);
+            } else if (cmd.equals("cd")) {
+                String O = BB.size() > 1 ? BB.get(1) : "~";
                 File P;
-
-                if(O.equals("~")){
-                    String Q=System.getenv("HOME");
-                    P=new File(Q);
+                if (O.equals("~")) {
+                    String Q = System.getenv("HOME");
+                    P = new File(Q);
+                } else if (O.startsWith("/")) {
+                    P = new File(O);
+                } else {
+                    P = new File(N, O);
                 }
-                else if(O.startsWith("/")){
-                    P=new File(O);
+                if (P.exists() && P.isDirectory()) {
+                    N = P.getCanonicalPath();
+                } else {
+                    System.err.println("cd: " + O + ": No such file or directory");
                 }
-                else{
-                    P=new File(N,O);
-                }
-
-                if(P.exists() && P.isDirectory()){
-                    N=P.getCanonicalPath();
-                }
-                else{
-                    System.out.println("cd: "+O+": No such file or directory");
-                }
-            }
-
-            else if(s.startsWith("type ")){
-
-                String B=s.substring(5);
-
-                if(B.equals("echo")){
-                    System.out.println("echo is a shell builtin");
-                }
-                else if(B.equals("exit")){
-                    System.out.println("exit is a shell builtin");
-                }
-                else if(B.equals("type")){
-                    System.out.println("type is a shell builtin");
-                }
-                else if(B.equals("pwd")){
-                    System.out.println("pwd is a shell builtin");
-                }
-                else if(B.equals("cd")){
-                    System.out.println("cd is a shell builtin");
-                }
-                else{
-
-                    String C=System.getenv("PATH");
-                    String[] D=C.split(File.pathSeparator);
-
+            } else if (cmd.equals("type")) {
+                String B = BB.size() > 1 ? BB.get(1) : "";
+                if (B.equals("echo") || B.equals("exit") || B.equals("type") || B.equals("pwd") || B.equals("cd")) {
+                    out.println(B + " is a shell builtin");
+                } else {
+                    String C = System.getenv("PATH");
+                    String[] D = C.split(File.pathSeparator);
                     boolean found = false;
-
-                    for(int i=0;i<D.length;i++){
-
-                        File E=new File(D[i],B);
-
-                        if(E.exists() && E.canExecute()){
-
-                            System.out.println(B+" is "+E.getAbsolutePath());
-                            found=true;
+                    for (int i = 0; i < D.length; i++) {
+                        File E = new File(D[i], B);
+                        if (E.exists() && E.canExecute()) {
+                            out.println(B + " is " + E.getAbsolutePath());
+                            found = true;
                             break;
                         }
                     }
-
-                    if(!found){
-                        System.out.println(B+": not found");
+                    if (!found) {
+                        out.println(B + ": not found");
                     }
+                }
+            } else {
+                String C = System.getenv("PATH");
+                String[] D = C.split(File.pathSeparator);
+                boolean H = false;
+                for (int i = 0; i < D.length; i++) {
+                    File E = new File(D[i], cmd);
+                    if (E.exists() && E.canExecute()) {
+                        H = true;
+                        ProcessBuilder I = new ProcessBuilder(BB.toArray(new String[0]));
+                        I.directory(new File(N));
+                        I.redirectError(ProcessBuilder.Redirect.INHERIT);
+                        
+                        if (AA != null) {
+                            I.redirectOutput(new File(AA));
+                        }
+                        
+                        Process J = I.start();
+                        
+                        if (AA == null) {
+                            BufferedReader K = new BufferedReader(new InputStreamReader(J.getInputStream()));
+                            String L;
+                            while ((L = K.readLine()) != null) {
+                                out.println(L);
+                            }
+                        }
+                        J.waitFor();
+                        break;
+                    }
+                }
+                if (!H) {
+                    System.out.println(cmd + ": command not found");
                 }
             }
 
-            else{
-
-                ArrayList<String> R=new ArrayList<>();
-
-                StringBuilder S=new StringBuilder();
-
-                boolean T=false;
-                boolean X=false;
-
-                for(int U=0;U<s.length();U++){
-
-                    char V=s.charAt(U);
-
-                    if(V=='\\' && !T && !X){
-
-                        if(U+1<s.length()){
-
-                            char Y=s.charAt(U+1);
-
-                            S.append(Y);
-
-                            U++;
-                        }
-                    }
-                    else if(V=='\\' && X){
-
-                        if(U+1<s.length()){
-
-                            char Z=s.charAt(U+1);
-
-                            if(Z=='\\' || Z=='"'){
-                                S.append(Z);
-                                U++;
-                            }
-                            else{
-                                S.append(V);
-                            }
-                        }
-                        else{
-                            S.append(V);
-                        }
-                    }
-                    else if(V=='\'' && !X){
-                        T=!T;
-                    }
-                    else if(V=='"' && !T){
-                        X=!X;
-                    }
-                    else if(Character.isWhitespace(V) && !T && !X){
-
-                        if(S.length()>0){
-                            R.add(S.toString());
-                            S.setLength(0);
-                        }
-                    }
-                    else{
-                        S.append(V);
-                    }
-                }
-
-                if(S.length()>0){
-                    R.add(S.toString());
-                }
-                String[] F=R.toArray(new String[0]);
-
-String AA=null;
-
-ArrayList<String> BB=new ArrayList<>();
-
-for(int CC=0;CC<F.length;CC++){
-
-    if(F[CC].equals(">") || F[CC].equals("1>")){
-
-        if(CC+1<F.length){
-            AA=F[CC+1];
-        }
-
-        break;
-    }
-
-    BB.add(F[CC]);
-}
-
-F=BB.toArray(new String[0]);
-
-String G=F[0];
-
-String C=System.getenv("PATH");
-String[] D=C.split(File.pathSeparator);
-
-boolean H=false;
-
-for(int i=0;i<D.length;i++){
-
-    File E=new File(D[i],G);
-
-    if(E.exists() && E.canExecute()){
-
-        H=true;
-
-        ProcessBuilder I=new ProcessBuilder(F);
-
-        I.directory(new File(N));
-
-        if(AA!=null){
-            I.redirectOutput(new File(AA));
-        }
-
-        Process J=I.start();
-
-        if(AA==null){
-
-            BufferedReader K=new BufferedReader(
-                    new InputStreamReader(J.getInputStream()));
-
-            String L;
-
-            while((L=K.readLine())!=null){
-                System.out.println(L);
-            }
-        }
-
-        J.waitFor();
-
-        break;
-    }
-}
-
-if(!H){
-    System.out.println(s+": command not found");
-}
+            if (out != originalOut) {
+                out.close();
             }
         }
     }
