@@ -8,7 +8,6 @@ public class Main {
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String N = System.getProperty("user.dir");
-        int FF = 1;
         ArrayList<Integer> KK = new ArrayList<>();
         ArrayList<String> LL = new ArrayList<>();
         ArrayList<Process> UU = new ArrayList<>();
@@ -319,12 +318,21 @@ public class Main {
                     Process J = I.start();
 
                     if (EE) {
-                        System.out.println("[" + FF + "] " + J.pid());
+                        int FFF = 1;
+                        if (!KK.isEmpty()) {
+                            int max = KK.get(0);
+                            for (int i = 1; i < KK.size(); i++) {
+                                if (KK.get(i) > max) {
+                                    max = KK.get(i);
+                                }
+                            }
+                            FFF = max + 1;
+                        }
+                        System.out.println("[" + FFF + "] " + J.pid());
                         String SS = String.join(" ", bb) + " &";
-                        KK.add(FF);
+                        KK.add(FFF);
                         LL.add(SS);
                         UU.add(J);
-                        FF++;
                     } else {
                         J.waitFor();
                     }
