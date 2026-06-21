@@ -1,3 +1,5 @@
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -181,6 +183,87 @@ public class Main {
 
                 if (bbLeft.isEmpty() || bbRight.isEmpty()) continue;
 
+                String leftBuiltin = bbLeft.get(0);
+                boolean leftIsBuiltin = leftBuiltin.equals("echo") || leftBuiltin.equals("pwd") || leftBuiltin.equals("type") || leftBuiltin.equals("jobs") || leftBuiltin.equals("cd") || leftBuiltin.equals("exit");
+                
+                String rightBuiltin = bbRight.get(0);
+                boolean rightIsBuiltin = rightBuiltin.equals("echo") || rightBuiltin.equals("pwd") || rightBuiltin.equals("type") || rightBuiltin.equals("jobs") || rightBuiltin.equals("cd") || rightBuiltin.equals("exit");
+
+                byte[] leftOutBytes = null;
+                if (leftIsBuiltin) {
+                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                    PrintStream ps = new PrintStream(baos);
+                    if (leftBuiltin.equals("echo")) {
+                        for (int W = 1; W < bbLeft.size(); W++) {
+                            if (W > 1) ps.print(" ");
+                            ps.print(bbLeft.get(W));
+                        }
+                        ps.println();
+                    } else if (leftBuiltin.equals("pwd")) {
+                        ps.println(N);
+                    } else if (leftBuiltin.equals("type")) {
+                        String B = bbLeft.size() > 1 ? bbLeft.get(1) : "";
+                        if (B.equals("echo") || B.equals("exit") || B.equals("type") || B.equals("pwd") || B.equals("cd") || B.equals("jobs")) {
+                            ps.println(B + " is a shell builtin");
+                        } else {
+                            String C = System.getenv("PATH");
+                            String[] D = C.split(File.pathSeparator);
+                            boolean hh = false;
+                            for (int i = 0; i < D.length; i++) {
+                                File E = new File(D[i], B);
+                                if (E.exists() && E.canExecute()) {
+                                    ps.println(B + " is " + E.getAbsolutePath());
+                                    hh = true;
+                                    break;
+                        }
+                            }
+                            if (!hh) ps.println(B + ": not found");
+                        }
+                    }
+                    ps.flush();
+                    leftOutBytes = baos.toByteArray();
+                }
+
+                if (rightIsBuiltin) {
+                    PrintStream outStream = System.out;
+                    if (aaRight != null) {
+                        File f = new File(aaRight).isAbsolute() ? new File(aaRight) : new File(N, aaRight);
+                        if (f.getParentFile() != null) f.getParentFile().mkdirs();
+                        outStream = new PrintStream(new FileOutputStream(f, CCRight));
+                    }
+
+                    if (rightBuiltin.equals("type")) {
+                        String B = bbRight.size() > 1 ? bbRight.get(1) : "";
+                        if (B.equals("echo") || B.equals("exit") || B.equals("type") || B.equals("pwd") || B.equals("cd") || B.equals("jobs")) {
+                            outStream.println(B + " is a shell builtin");
+                        } else {
+                            String C = System.getenv("PATH");
+                            String[] D = C.split(File.pathSeparator);
+                            boolean hh = false;
+                            for (int i = 0; i < D.length; i++) {
+                                File E = new File(D[i], B);
+                                if (E.exists() && E.canExecute()) {
+                                    outStream.println(B + " is " + E.getAbsolutePath());
+                                    hh = true;
+                                    break;
+                                }
+                            }
+                            if (!hh) outStream.println(B + ": not found");
+                        }
+                    } else if (rightBuiltin.equals("echo")) {
+                        for (int W = 1; W < bbRight.size(); W++) {
+                            if (W > 1) outStream.print(" ");
+                            outStream.print(bbRight.get(W));
+                        }
+                        outStream.println();
+                    } else if (rightBuiltin.equals("pwd")) {
+                        outStream.println(N);
+                    }
+                    
+                    if (outStream != System.out) outStream.close();
+                    continue;
+                }
+
                 ProcessBuilder pbLeft = new ProcessBuilder(bbLeft);
                 pbLeft.directory(new File(N));
                 if (AALeft != null) {
@@ -190,7 +273,9 @@ public class Main {
                 } else {
                     pbLeft.redirectError(ProcessBuilder.Redirect.INHERIT);
                 }
-                pbLeft.redirectOutput(ProcessBuilder.Redirect.PIPE);
+                if (!leftIsBuiltin) {
+                    pbLeft.redirectOutput(ProcessBuilder.Redirect.PIPE);
+                }
 
                 ProcessBuilder pbRight = new ProcessBuilder(bbRight);
                 pbRight.directory(new File(N));
@@ -211,11 +296,12 @@ public class Main {
                 }
                 pbRight.redirectInput(ProcessBuilder.Redirect.PIPE);
 
-                Process pLeft = pbLeft.start();
+                Process pLeft = leftIsBuiltin ? null : pbLeft.start();
                 Process pRight = pbRight.start();
 
+                final byte[] finalLeftBytes = leftOutBytes;
                 Thread transferThread = new Thread(() -> {
-                    try (InputStream in = pLeft.getInputStream();
+                    try (InputStream in = leftIsBuiltin ? new ByteArrayInputStream(finalLeftBytes) : pLeft.getInputStream();
                          OutputStream out = pRight.getOutputStream()) {
                         byte[] buffer = new byte[4096];
                         int read;
@@ -245,7 +331,7 @@ public class Main {
                     UU.add(pRight);
                 } else {
                     pRight.waitFor();
-                    pLeft.waitFor();
+                    if (!leftIsBuiltin) pLeft.waitFor();
                 }
                 continue;
             }
