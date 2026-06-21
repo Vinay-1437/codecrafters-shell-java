@@ -1,3 +1,4 @@
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -170,8 +171,9 @@ public class Main {
                     stderrAppends.add(DD);
                 }
 
-                byte[] pipeBytes = null;
                 ArrayList<Process> activeProcesses = new ArrayList<>();
+                InputStream currentIn = null;
+                byte[] firstStageBuiltinBytes = null;
 
                 for (int i = 0; i < numStages; i++) {
                     ArrayList<String> bb = cmds.get(i);
@@ -221,7 +223,11 @@ public class Main {
 
                         ps.flush();
                         if (i != numStages - 1) {
-                            pipeBytes = baos.toByteArray();
+                            if (i == 0) {
+                                firstStageBuiltinBytes = baos.toByteArray();
+                            } else {
+                                currentIn = new ByteArrayInputStream(baos.toByteArray());
+                            }
                         } else if (ps != System.out) {
                             ps.close();
                         }
@@ -247,36 +253,32 @@ public class Main {
                             pb.redirectOutput(ProcessBuilder.Redirect.PIPE);
                         }
 
-                        pb.redirectInput(ProcessBuilder.Redirect.PIPE);
+                        if (i > 0) {
+                            pb.redirectInput(ProcessBuilder.Redirect.PIPE);
+                        }
 
                         Process process = pb.start();
                         activeProcesses.add(process);
 
-                        final byte[] inputBytes = pipeBytes;
-                        final InputStream processIn = process.getInputStream();
-                        final OutputStream processOut = process.getOutputStream();
-                        final boolean currentIsLast = (i == numStages - 1);
+                        if (i > 0) {
+                            final InputStream sourceStream = (i == 1 && firstStageBuiltinBytes != null) ? 
+                                    new ByteArrayInputStream(firstStageBuiltinBytes) : currentIn;
+                            final OutputStream targetStream = process.getOutputStream();
 
-                        Thread transferThread = new Thread(() -> {
-                            try {
-                                if (inputBytes != null) {
-                                    processOut.write(inputBytes);
-                                }
-                                processOut.close();
-                            } catch (Exception ignored) {}
-                        });
-                        transferThread.setDaemon(true);
-                        transferThread.start();
-
-                        if (!currentIsLast) {
-                            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                            byte[] buffer = new byte[4096];
-                            int read;
-                            while ((read = processIn.read(buffer)) != -1) {
-                                baos.write(buffer, 0, read);
-                            }
-                            pipeBytes = baos.toByteArray();
+                            Thread t = new Thread(() -> {
+                                try (InputStream in = sourceStream; OutputStream out = targetStream) {
+                                    byte[] buf = new byte[4096];
+                                    int len;
+                                    while ((len = in.read(buf)) != -1) {
+                                        out.write(buf, 0, len);
+                                        out.flush();
+                                    }
+                                } catch (Exception ignored) {}
+                            });
+                            t.setDaemon(true);
+                            t.start();
                         }
+                        currentIn = process.getInputStream();
                     }
                 }
 
