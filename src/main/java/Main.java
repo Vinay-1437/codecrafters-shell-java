@@ -1,7 +1,7 @@
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.InputStreamReader;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -190,6 +190,7 @@ public class Main {
                 } else {
                     pbLeft.redirectError(ProcessBuilder.Redirect.INHERIT);
                 }
+                pbLeft.redirectOutput(ProcessBuilder.Redirect.PIPE);
 
                 ProcessBuilder pbRight = new ProcessBuilder(bbRight);
                 pbRight.directory(new File(N));
@@ -208,10 +209,25 @@ public class Main {
                 } else {
                     pbRight.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                 }
+                pbRight.redirectInput(ProcessBuilder.Redirect.PIPE);
 
                 Process pLeft = pbLeft.start();
-                pbRight.redirectInput(pLeft);
                 Process pRight = pbRight.start();
+
+                Thread transferThread = new Thread(() -> {
+                    try (InputStream in = pLeft.getInputStream();
+                         OutputStream out = pRight.getOutputStream()) {
+                        byte[] buffer = new byte[4096];
+                        int read;
+                        while ((read = in.read(buffer)) != -1) {
+                            out.write(buffer, 0, read);
+                            out.flush();
+                        }
+                    } catch (Exception ignored) {
+                    }
+                });
+                transferThread.setDaemon(true);
+                transferThread.start();
 
                 if (EE) {
                     int FFF = 1;
