@@ -1,5 +1,7 @@
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -96,6 +98,141 @@ public class Main {
             }
 
             if (R.isEmpty()) continue;
+
+            boolean isPipe = false;
+            int pipeIdx = -1;
+            for (int i = 0; i < R.size(); i++) {
+                if (R.get(i).equals("|")) {
+                    isPipe = true;
+                    pipeIdx = i;
+                    break;
+                }
+            }
+
+            if (isPipe) {
+                ArrayList<String> leftCmd = new ArrayList<>(R.subList(0, pipeIdx));
+                ArrayList<String> rightCmd = new ArrayList<>(R.subList(pipeIdx + 1, R.size()));
+
+                String aaLeft = null, AALeft = null;
+                boolean CCLeft = false, DDLeft = false;
+                ArrayList<String> bbLeft = new ArrayList<>();
+                for (int cc = 0; cc < leftCmd.size(); cc++) {
+                    if (leftCmd.get(cc).equals(">") || leftCmd.get(cc).equals("1>")) {
+                        if (cc + 1 < leftCmd.size()) {
+                            aaLeft = leftCmd.get(cc + 1);
+                            CCLeft = false;
+                            cc++;
+                        }
+                    } else if (leftCmd.get(cc).equals(">>") || leftCmd.get(cc).equals("1>>")) {
+                        if (cc + 1 < leftCmd.size()) {
+                            aaLeft = leftCmd.get(cc + 1);
+                            CCLeft = true;
+                            cc++;
+                        }
+                    } else if (leftCmd.get(cc).equals("2>")) {
+                        if (cc + 1 < leftCmd.size()) {
+                            AALeft = leftCmd.get(cc + 1);
+                            DDLeft = false;
+                            cc++;
+                        }
+                    } else if (leftCmd.get(cc).equals("2>>")) {
+                        if (cc + 1 < leftCmd.size()) {
+                            AALeft = leftCmd.get(cc + 1);
+                            DDLeft = true;
+                            cc++;
+                        }
+                    } else {
+                        bbLeft.add(leftCmd.get(cc));
+                    }
+                }
+
+                String aaRight = null, AARight = null;
+                boolean CCRight = false, DDRight = false;
+                ArrayList<String> bbRight = new ArrayList<>();
+                for (int cc = 0; cc < rightCmd.size(); cc++) {
+                    if (rightCmd.get(cc).equals(">") || rightCmd.get(cc).equals("1>")) {
+                        if (cc + 1 < rightCmd.size()) {
+                            aaRight = rightCmd.get(cc + 1);
+                            CCRight = false;
+                            cc++;
+                        }
+                    } else if (rightCmd.get(cc).equals(">>") || rightCmd.get(cc).equals("1>>")) {
+                        if (cc + 1 < rightCmd.size()) {
+                            aaRight = rightCmd.get(cc + 1);
+                            CCRight = true;
+                            cc++;
+                        }
+                    } else if (rightCmd.get(cc).equals("2>")) {
+                        if (cc + 1 < rightCmd.size()) {
+                            AARight = rightCmd.get(cc + 1);
+                            DDRight = false;
+                            cc++;
+                        }
+                    } else if (rightCmd.get(cc).equals("2>>")) {
+                        if (cc + 1 < rightCmd.size()) {
+                            AARight = rightCmd.get(cc + 1);
+                            DDRight = true;
+                            cc++;
+                        }
+                    } else {
+                        bbRight.add(rightCmd.get(cc));
+                    }
+                }
+
+                if (bbLeft.isEmpty() || bbRight.isEmpty()) continue;
+
+                ProcessBuilder pbLeft = new ProcessBuilder(bbLeft);
+                pbLeft.directory(new File(N));
+                if (AALeft != null) {
+                    File f = new File(AALeft).isAbsolute() ? new File(AALeft) : new File(N, AALeft);
+                    if (f.getParentFile() != null) f.getParentFile().mkdirs();
+                    pbLeft.redirectError(DDLeft ? ProcessBuilder.Redirect.appendTo(f) : ProcessBuilder.Redirect.to(f));
+                } else {
+                    pbLeft.redirectError(ProcessBuilder.Redirect.INHERIT);
+                }
+
+                ProcessBuilder pbRight = new ProcessBuilder(bbRight);
+                pbRight.directory(new File(N));
+                if (AARight != null) {
+                    File f = new File(AARight).isAbsolute() ? new File(AARight) : new File(N, AARight);
+                    if (f.getParentFile() != null) f.getParentFile().mkdirs();
+                    pbRight.redirectError(DDRight ? ProcessBuilder.Redirect.appendTo(f) : ProcessBuilder.Redirect.to(f));
+                } else {
+                    pbRight.redirectError(ProcessBuilder.Redirect.INHERIT);
+                }
+
+                if (aaRight != null) {
+                    File f = new File(aaRight).isAbsolute() ? new File(aaRight) : new File(N, aaRight);
+                    if (f.getParentFile() != null) f.getParentFile().mkdirs();
+                    pbRight.redirectOutput(CCRight ? ProcessBuilder.Redirect.appendTo(f) : ProcessBuilder.Redirect.to(f));
+                } else {
+                    pbRight.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                }
+
+                Process pLeft = pbLeft.start();
+                pbRight.redirectInput(ProcessBuilder.Redirect.from(pLeft.getInputStream()));
+                Process pRight = pbRight.start();
+
+                if (EE) {
+                    int FFF = 1;
+                    if (!KK.isEmpty()) {
+                        int max = KK.get(0);
+                        for (int i = 1; i < KK.size(); i++) {
+                            if (KK.get(i) > max) max = KK.get(i);
+                        }
+                        FFF = max + 1;
+                    }
+                    System.out.println("[" + FFF + "] " + pRight.pid());
+                    String SS = String.join(" ", R) + " &";
+                    KK.add(FFF);
+                    LL.add(SS);
+                    UU.add(pRight);
+                } else {
+                    pRight.waitFor();
+                    pLeft.waitFor();
+                }
+                continue;
+            }
 
             String aa = null;
             String AA = null;
