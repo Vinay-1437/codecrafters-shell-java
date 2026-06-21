@@ -1,4 +1,3 @@
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -102,236 +101,206 @@ public class Main {
             if (R.isEmpty()) continue;
 
             boolean isPipe = false;
-            int pipeIdx = -1;
             for (int i = 0; i < R.size(); i++) {
                 if (R.get(i).equals("|")) {
                     isPipe = true;
-                    pipeIdx = i;
                     break;
                 }
             }
 
             if (isPipe) {
-                ArrayList<String> leftCmd = new ArrayList<>(R.subList(0, pipeIdx));
-                ArrayList<String> rightCmd = new ArrayList<>(R.subList(pipeIdx + 1, R.size()));
-
-                String aaLeft = null, AALeft = null;
-                boolean CCLeft = false, DDLeft = false;
-                ArrayList<String> bbLeft = new ArrayList<>();
-                for (int cc = 0; cc < leftCmd.size(); cc++) {
-                    if (leftCmd.get(cc).equals(">") || leftCmd.get(cc).equals("1>")) {
-                        if (cc + 1 < leftCmd.size()) {
-                            aaLeft = leftCmd.get(cc + 1);
-                            CCLeft = false;
-                            cc++;
-                        }
-                    } else if (leftCmd.get(cc).equals(">>") || leftCmd.get(cc).equals("1>>")) {
-                        if (cc + 1 < leftCmd.size()) {
-                            aaLeft = leftCmd.get(cc + 1);
-                            CCLeft = true;
-                            cc++;
-                        }
-                    } else if (leftCmd.get(cc).equals("2>")) {
-                        if (cc + 1 < leftCmd.size()) {
-                            AALeft = leftCmd.get(cc + 1);
-                            DDLeft = false;
-                            cc++;
-                        }
-                    } else if (leftCmd.get(cc).equals("2>>")) {
-                        if (cc + 1 < leftCmd.size()) {
-                            AALeft = leftCmd.get(cc + 1);
-                            DDLeft = true;
-                            cc++;
-                        }
+                ArrayList<ArrayList<String>> stages = new ArrayList<>();
+                ArrayList<String> currentStage = new ArrayList<>();
+                for (String token : R) {
+                    if (token.equals("|")) {
+                        stages.add(currentStage);
+                        currentStage = new ArrayList<>();
                     } else {
-                        bbLeft.add(leftCmd.get(cc));
+                        currentStage.add(token);
                     }
                 }
+                stages.add(currentStage);
 
-                String aaRight = null, AARight = null;
-                boolean CCRight = false, DDRight = false;
-                ArrayList<String> bbRight = new ArrayList<>();
-                for (int cc = 0; cc < rightCmd.size(); cc++) {
-                    if (rightCmd.get(cc).equals(">") || rightCmd.get(cc).equals("1>")) {
-                        if (cc + 1 < rightCmd.size()) {
-                            aaRight = rightCmd.get(cc + 1);
-                            CCRight = false;
-                            cc++;
-                        }
-                    } else if (rightCmd.get(cc).equals(">>") || rightCmd.get(cc).equals("1>>")) {
-                        if (cc + 1 < rightCmd.size()) {
-                            aaRight = rightCmd.get(cc + 1);
-                            CCRight = true;
-                            cc++;
-                        }
-                    } else if (rightCmd.get(cc).equals("2>")) {
-                        if (cc + 1 < rightCmd.size()) {
-                            AARight = rightCmd.get(cc + 1);
-                            DDRight = false;
-                            cc++;
-                        }
-                    } else if (rightCmd.get(cc).equals("2>>")) {
-                        if (cc + 1 < rightCmd.size()) {
-                            AARight = rightCmd.get(cc + 1);
-                            DDRight = true;
-                            cc++;
-                        }
-                    } else {
-                        bbRight.add(rightCmd.get(cc));
-                    }
-                }
+                int numStages = stages.size();
+                ArrayList<ArrayList<String>> cmds = new ArrayList<>();
+                ArrayList<String> stdoutFiles = new ArrayList<>();
+                ArrayList<Boolean> stdoutAppends = new ArrayList<>();
+                ArrayList<String> stderrFiles = new ArrayList<>();
+                ArrayList<Boolean> stderrAppends = new ArrayList<>();
 
-                if (bbLeft.isEmpty() || bbRight.isEmpty()) continue;
+                for (int i = 0; i < numStages; i++) {
+                    ArrayList<String> stageTokens = stages.get(i);
+                    String aa = null, AA = null;
+                    boolean CC = false, DD = false;
+                    ArrayList<String> bb = new ArrayList<>();
 
-                String leftBuiltin = bbLeft.get(0);
-                boolean leftIsBuiltin = leftBuiltin.equals("echo") || leftBuiltin.equals("pwd") || leftBuiltin.equals("type") || leftBuiltin.equals("jobs") || leftBuiltin.equals("cd") || leftBuiltin.equals("exit");
-                
-                String rightBuiltin = bbRight.get(0);
-                boolean rightIsBuiltin = rightBuiltin.equals("echo") || rightBuiltin.equals("pwd") || rightBuiltin.equals("type") || rightBuiltin.equals("jobs") || rightBuiltin.equals("cd") || rightBuiltin.equals("exit");
-
-                byte[] leftOutBytes = null;
-                if (leftIsBuiltin) {
-                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                    PrintStream ps = new PrintStream(baos);
-                    if (leftBuiltin.equals("echo")) {
-                        for (int W = 1; W < bbLeft.size(); W++) {
-                            if (W > 1) ps.print(" ");
-                            ps.print(bbLeft.get(W));
-                        }
-                        ps.println();
-                    } else if (leftBuiltin.equals("pwd")) {
-                        ps.println(N);
-                    } else if (leftBuiltin.equals("type")) {
-                        String B = bbLeft.size() > 1 ? bbLeft.get(1) : "";
-                        if (B.equals("echo") || B.equals("exit") || B.equals("type") || B.equals("pwd") || B.equals("cd") || B.equals("jobs")) {
-                            ps.println(B + " is a shell builtin");
-                        } else {
-                            String C = System.getenv("PATH");
-                            String[] D = C.split(File.pathSeparator);
-                            boolean hh = false;
-                            for (int i = 0; i < D.length; i++) {
-                                File E = new File(D[i], B);
-                                if (E.exists() && E.canExecute()) {
-                                    ps.println(B + " is " + E.getAbsolutePath());
-                                    hh = true;
-                                    break;
-                        }
+                    for (int cc = 0; cc < stageTokens.size(); cc++) {
+                        if (stageTokens.get(cc).equals(">") || stageTokens.get(cc).equals("1>")) {
+                            if (cc + 1 < stageTokens.size()) {
+                                aa = stageTokens.get(cc + 1);
+                                CC = false;
+                                cc++;
                             }
-                            if (!hh) ps.println(B + ": not found");
+                        } else if (stageTokens.get(cc).equals(">>") || stageTokens.get(cc).equals("1>>")) {
+                            if (cc + 1 < stageTokens.size()) {
+                                aa = stageTokens.get(cc + 1);
+                                CC = true;
+                                cc++;
+                            }
+                        } else if (stageTokens.get(cc).equals("2>")) {
+                            if (cc + 1 < stageTokens.size()) {
+                                AA = stageTokens.get(cc + 1);
+                                DD = false;
+                                cc++;
+                            }
+                        } else if (stageTokens.get(cc).equals("2>>")) {
+                            if (cc + 1 < stageTokens.size()) {
+                                AA = stageTokens.get(cc + 1);
+                                DD = true;
+                                cc++;
+                            }
+                        } else {
+                            bb.add(stageTokens.get(cc));
                         }
                     }
-                    ps.flush();
-                    leftOutBytes = baos.toByteArray();
+                    cmds.add(bb);
+                    stdoutFiles.add(aa);
+                    stdoutAppends.add(CC);
+                    stderrFiles.add(AA);
+                    stderrAppends.add(DD);
                 }
 
-                if (rightIsBuiltin) {
-                    PrintStream outStream = System.out;
-                    if (aaRight != null) {
-                        File f = new File(aaRight).isAbsolute() ? new File(aaRight) : new File(N, aaRight);
-                        if (f.getParentFile() != null) f.getParentFile().mkdirs();
-                        outStream = new PrintStream(new FileOutputStream(f, CCRight));
-                    }
+                byte[] pipeBytes = null;
+                ArrayList<Process> activeProcesses = new ArrayList<>();
 
-                    if (rightBuiltin.equals("type")) {
-                        String B = bbRight.size() > 1 ? bbRight.get(1) : "";
-                        if (B.equals("echo") || B.equals("exit") || B.equals("type") || B.equals("pwd") || B.equals("cd") || B.equals("jobs")) {
-                            outStream.println(B + " is a shell builtin");
-                        } else {
-                            String C = System.getenv("PATH");
-                            String[] D = C.split(File.pathSeparator);
-                            boolean hh = false;
-                            for (int i = 0; i < D.length; i++) {
-                                File E = new File(D[i], B);
-                                if (E.exists() && E.canExecute()) {
-                                    outStream.println(B + " is " + E.getAbsolutePath());
-                                    hh = true;
-                                    break;
+                for (int i = 0; i < numStages; i++) {
+                    ArrayList<String> bb = cmds.get(i);
+                    if (bb.isEmpty()) continue;
+
+                    String cmdName = bb.get(0);
+                    boolean isBuiltin = cmdName.equals("echo") || cmdName.equals("pwd") || cmdName.equals("type") || cmdName.equals("jobs") || cmdName.equals("cd") || cmdName.equals("exit");
+
+                    if (isBuiltin) {
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                        PrintStream ps = new PrintStream(baos);
+                        if (i == numStages - 1 && stdoutFiles.get(i) != null) {
+                            File f = new File(stdoutFiles.get(i)).isAbsolute() ? new File(stdoutFiles.get(i)) : new File(N, stdoutFiles.get(i));
+                            if (f.getParentFile() != null) f.getParentFile().mkdirs();
+                            ps = new PrintStream(new FileOutputStream(f, stdoutAppends.get(i)));
+                        } else if (i == numStages - 1) {
+                            ps = System.out;
+                        }
+
+                        if (cmdName.equals("echo")) {
+                            for (int W = 1; W < bb.size(); W++) {
+                                if (W > 1) ps.print(" ");
+                                ps.print(bb.get(W));
+                            }
+                            ps.println();
+                        } else if (cmdName.equals("pwd")) {
+                            ps.println(N);
+                        } else if (cmdName.equals("type")) {
+                            String B = bb.size() > 1 ? bb.get(1) : "";
+                            if (B.equals("echo") || B.equals("exit") || B.equals("type") || B.equals("pwd") || B.equals("cd") || B.equals("jobs")) {
+                                ps.println(B + " is a shell builtin");
+                            } else {
+                                String C = System.getenv("PATH");
+                                String[] D = C.split(File.pathSeparator);
+                                boolean hh = false;
+                                for (int k = 0; k < D.length; k++) {
+                                    File E = new File(D[k], B);
+                                    if (E.exists() && E.canExecute()) {
+                                        ps.println(B + " is " + E.getAbsolutePath());
+                                        hh = true;
+                                        break;
+                                    }
                                 }
+                                if (!hh) ps.println(B + ": not found");
                             }
-                            if (!hh) outStream.println(B + ": not found");
                         }
-                    } else if (rightBuiltin.equals("echo")) {
-                        for (int W = 1; W < bbRight.size(); W++) {
-                            if (W > 1) outStream.print(" ");
-                            outStream.print(bbRight.get(W));
+
+                        ps.flush();
+                        if (i != numStages - 1) {
+                            pipeBytes = baos.toByteArray();
+                        } else if (ps != System.out) {
+                            ps.close();
                         }
-                        outStream.println();
-                    } else if (rightBuiltin.equals("pwd")) {
-                        outStream.println(N);
+                    } else {
+                        ProcessBuilder pb = new ProcessBuilder(bb);
+                        pb.directory(new File(N));
+
+                        if (stderrFiles.get(i) != null) {
+                            File f = new File(stderrFiles.get(i)).isAbsolute() ? new File(stderrFiles.get(i)) : new File(N, stderrFiles.get(i));
+                            if (f.getParentFile() != null) f.getParentFile().mkdirs();
+                            pb.redirectError(stderrAppends.get(i) ? ProcessBuilder.Redirect.appendTo(f) : ProcessBuilder.Redirect.to(f));
+                        } else {
+                            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                        }
+
+                        if (i == numStages - 1 && stdoutFiles.get(i) != null) {
+                            File f = new File(stdoutFiles.get(i)).isAbsolute() ? new File(stdoutFiles.get(i)) : new File(N, stdoutFiles.get(i));
+                            if (f.getParentFile() != null) f.getParentFile().mkdirs();
+                            pb.redirectOutput(stdoutAppends.get(i) ? ProcessBuilder.Redirect.appendTo(f) : ProcessBuilder.Redirect.to(f));
+                        } else if (i == numStages - 1) {
+                            pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                        } else {
+                            pb.redirectOutput(ProcessBuilder.Redirect.PIPE);
+                        }
+
+                        pb.redirectInput(ProcessBuilder.Redirect.PIPE);
+
+                        Process process = pb.start();
+                        activeProcesses.add(process);
+
+                        final byte[] inputBytes = pipeBytes;
+                        final InputStream processIn = process.getInputStream();
+                        final OutputStream processOut = process.getOutputStream();
+                        final boolean currentIsLast = (i == numStages - 1);
+
+                        Thread transferThread = new Thread(() -> {
+                            try {
+                                if (inputBytes != null) {
+                                    processOut.write(inputBytes);
+                                }
+                                processOut.close();
+                            } catch (Exception ignored) {}
+                        });
+                        transferThread.setDaemon(true);
+                        transferThread.start();
+
+                        if (!currentIsLast) {
+                            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                            byte[] buffer = new byte[4096];
+                            int read;
+                            while ((read = processIn.read(buffer)) != -1) {
+                                baos.write(buffer, 0, read);
+                            }
+                            pipeBytes = baos.toByteArray();
+                        }
                     }
-                    
-                    if (outStream != System.out) outStream.close();
-                    continue;
                 }
 
-                ProcessBuilder pbLeft = new ProcessBuilder(bbLeft);
-                pbLeft.directory(new File(N));
-                if (AALeft != null) {
-                    File f = new File(AALeft).isAbsolute() ? new File(AALeft) : new File(N, AALeft);
-                    if (f.getParentFile() != null) f.getParentFile().mkdirs();
-                    pbLeft.redirectError(DDLeft ? ProcessBuilder.Redirect.appendTo(f) : ProcessBuilder.Redirect.to(f));
-                } else {
-                    pbLeft.redirectError(ProcessBuilder.Redirect.INHERIT);
-                }
-                if (!leftIsBuiltin) {
-                    pbLeft.redirectOutput(ProcessBuilder.Redirect.PIPE);
-                }
-
-                ProcessBuilder pbRight = new ProcessBuilder(bbRight);
-                pbRight.directory(new File(N));
-                if (AARight != null) {
-                    File f = new File(AARight).isAbsolute() ? new File(AARight) : new File(N, AARight);
-                    if (f.getParentFile() != null) f.getParentFile().mkdirs();
-                    pbRight.redirectError(DDRight ? ProcessBuilder.Redirect.appendTo(f) : ProcessBuilder.Redirect.to(f));
-                } else {
-                    pbRight.redirectError(ProcessBuilder.Redirect.INHERIT);
-                }
-
-                if (aaRight != null) {
-                    File f = new File(aaRight).isAbsolute() ? new File(aaRight) : new File(N, aaRight);
-                    if (f.getParentFile() != null) f.getParentFile().mkdirs();
-                    pbRight.redirectOutput(CCRight ? ProcessBuilder.Redirect.appendTo(f) : ProcessBuilder.Redirect.to(f));
-                } else {
-                    pbRight.redirectOutput(ProcessBuilder.Redirect.INHERIT);
-                }
-                pbRight.redirectInput(ProcessBuilder.Redirect.PIPE);
-
-                Process pLeft = leftIsBuiltin ? null : pbLeft.start();
-                Process pRight = pbRight.start();
-
-                final byte[] finalLeftBytes = leftOutBytes;
-                Thread transferThread = new Thread(() -> {
-                    try (InputStream in = leftIsBuiltin ? new ByteArrayInputStream(finalLeftBytes) : pLeft.getInputStream();
-                         OutputStream out = pRight.getOutputStream()) {
-                        byte[] buffer = new byte[4096];
-                        int read;
-                        while ((read = in.read(buffer)) != -1) {
-                            out.write(buffer, 0, read);
-                            out.flush();
+                if (!activeProcesses.isEmpty()) {
+                    Process lastProcess = activeProcesses.get(activeProcesses.size() - 1);
+                    if (EE) {
+                        int FFF = 1;
+                        if (!KK.isEmpty()) {
+                            int max = KK.get(0);
+                            for (int i = 1; i < KK.size(); i++) {
+                                if (KK.get(i) > max) max = KK.get(i);
+                            }
+                            FFF = max + 1;
                         }
-                    } catch (Exception ignored) {
-                    }
-                });
-                transferThread.setDaemon(true);
-                transferThread.start();
-
-                if (EE) {
-                    int FFF = 1;
-                    if (!KK.isEmpty()) {
-                        int max = KK.get(0);
-                        for (int i = 1; i < KK.size(); i++) {
-                            if (KK.get(i) > max) max = KK.get(i);
+                        System.out.println("[" + FFF + "] " + lastProcess.pid());
+                        String SS = String.join(" ", R) + " &";
+                        KK.add(FFF);
+                        LL.add(SS);
+                        UU.add(lastProcess);
+                    } else {
+                        for (Process p : activeProcesses) {
+                            p.waitFor();
                         }
-                        FFF = max + 1;
                     }
-                    System.out.println("[" + FFF + "] " + pRight.pid());
-                    String SS = String.join(" ", R) + " &";
-                    KK.add(FFF);
-                    LL.add(SS);
-                    UU.add(pRight);
-                } else {
-                    pRight.waitFor();
-                    if (!leftIsBuiltin) pLeft.waitFor();
                 }
                 continue;
             }
