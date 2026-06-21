@@ -210,7 +210,7 @@ public class Main {
                 }
 
                 Process pLeft = pbLeft.start();
-                pbRight.redirectInput(ProcessBuilder.Redirect.from(pLeft.getInputStream()));
+                pbRight.redirectInput(pLeft);
                 Process pRight = pbRight.start();
 
                 if (EE) {
